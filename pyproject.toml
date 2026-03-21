@@ -1,0 +1,15 @@
+[project]
+name = "neoecu"
+version = "0.1.0"
+description = "NeoECU build and flash tooling"
+authors = [{ name = "Hector van der Aa", email = "hector@h3cx.dev" }]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+neoecu = "neoecu.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
