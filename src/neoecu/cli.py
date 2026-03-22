@@ -41,7 +41,7 @@ def main():
         run(project_root, args)
     elif args.command == "flash":
         from .commands.flash import run 
-        run()
+        run(project_root)
     elif args.command == "envcheck":
         from .commands.envcheck import run 
         run()

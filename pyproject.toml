@@ -1,6 +1,6 @@
 [project]
 name = "neoecu"
-version = "0.1.0"
+version = "2.0.0"
 description = "NeoECU build and flash tooling"
 authors = [{ name = "Hector van der Aa", email = "hector@h3cx.dev" }]
 readme = "README.md"
