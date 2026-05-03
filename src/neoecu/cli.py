@@ -12,7 +12,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command")
 
     build_parser = subparsers.add_parser("build")
-    subparsers.add_parser("flash")
+    flash_parser = subparsers.add_parser("flash")
     subparsers.add_parser("envcheck")
     subparsers.add_parser("init")
     subparsers.add_parser("clean")
@@ -20,6 +20,10 @@ def main():
     build_parser.add_argument("--debug", action="store_true")
     build_parser.add_argument("--release", action="store_true")
     build_parser.add_argument("--clean", action="store_true")
+    build_parser.add_argument("--CM7", action="store_true", help="Build only the CM7 core")
+    build_parser.add_argument("--CM4", action="store_true", help="Build only the CM4 core")
+    flash_parser.add_argument("--CM7", action="store_true", help="Flash only the CM7 core")
+    flash_parser.add_argument("--CM4", action="store_true", help="Flash only the CM4 core")
 
     args = parser.parse_args()
 
@@ -33,7 +37,7 @@ def main():
 
     pair = neoecu.common.check_pair(config)
     if not pair:
-        print("neoecu currently only support building ST for M7 and Zephyr for M4, update your neoecu.toml")
+        print("neoecu supports ST for CM7 and Zephyr for CM4. Configure at least one supported core in neoecu.toml")
         sys.exit(1)
 
     if args.command == "build":
@@ -41,7 +45,7 @@ def main():
         run(project_root, args)
     elif args.command == "flash":
         from .commands.flash import run 
-        run(project_root)
+        run(project_root, args)
     elif args.command == "envcheck":
         from .commands.envcheck import run 
         run()

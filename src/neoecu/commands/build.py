@@ -48,9 +48,11 @@ def run(root_path: Path, args):
     print("Building NeoECU...")
 
     config = neoecu.common.load_config(root_path)
-
-    m7_root = root_path / config["build"]["m7_dir"]
-    m4_root = root_path / config["build"]["m4_dir"]
+    try:
+        cores = neoecu.common.select_cores(config, args)
+    except ValueError as exc:
+        print(exc)
+        sys.exit(1)
 
     # Validate mode
     if args.debug and args.release:
@@ -59,12 +61,13 @@ def run(root_path: Path, args):
 
     mode = "Debug" if args.debug else "Release"
 
-    # Ensure M7 initialized
-    m7_build_dir = m7_root / "build"
-    if not m7_build_dir.exists():
-        if not init_m7(m7_root):
-            print("Failed to init STM32 project")
-            sys.exit(1)
+    if "CM7" in cores:
+        m7_root = neoecu.common.core_root(root_path, config, "CM7")
+        m7_build_dir = m7_root / "build"
+        if not m7_build_dir.exists():
+            if not init_m7(m7_root):
+                print("Failed to init STM32 project")
+                sys.exit(1)
 
     table = Table()
     table.add_column("Step")
@@ -75,15 +78,17 @@ def run(root_path: Path, args):
 
     results: list[bool] = []
 
-    # M7 build
-    m7_ok = build_m7(m7_root, mode, args.clean)
-    table.add_row(f"M7 {mode}", ok_str if m7_ok else fail_str)
-    results.append(m7_ok)
+    if "CM7" in cores:
+        m7_root = neoecu.common.core_root(root_path, config, "CM7")
+        m7_ok = build_m7(m7_root, mode, args.clean)
+        table.add_row(f"CM7 {mode}", ok_str if m7_ok else fail_str)
+        results.append(m7_ok)
 
-    # M4 build
-    m4_ok = build_m4(m4_root, args.clean)
-    table.add_row("M4 build", ok_str if m4_ok else fail_str)
-    results.append(m4_ok)
+    if "CM4" in cores:
+        m4_root = neoecu.common.core_root(root_path, config, "CM4")
+        m4_ok = build_m4(m4_root, args.clean)
+        table.add_row("CM4 build", ok_str if m4_ok else fail_str)
+        results.append(m4_ok)
 
     console.print(table)
 
