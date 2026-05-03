@@ -52,28 +52,26 @@ def run(root_path: Path):
     console = Console()
 
     config = neoecu.common.load_config(root_path)
-
-    m7_root = root_path / config["build"]["m7_dir"]
-    m4_root = root_path / config["build"]["m4_dir"]
+    cores = neoecu.common.configured_cores(config)
 
     # Build directories
-    m7_root_build_dir = m7_root / "build"
-    m7_cm7_build_dir = m7_root / "CM7" / "build"
-    m7_cm4_build_dir = m7_root / "CM4" / "build"
-    m4_root_build_dir = m4_root / "build"
+    build_dirs = []
 
-    build_dirs = [
-        ("M7 root build", m7_root_build_dir),
-        ("M7 CM7 build", m7_cm7_build_dir),
-        ("M7 CM4 build", m7_cm4_build_dir),
-        ("M4 root build", m4_root_build_dir),
-    ]
+    protected = [root_path]
 
-    protected = [
-        root_path,
-        m7_root,
-        m4_root,
-    ]
+    if "CM7" in cores:
+        m7_root = neoecu.common.core_root(root_path, config, "CM7")
+        protected.append(m7_root)
+        build_dirs.extend([
+            ("M7 root build", m7_root / "build"),
+            ("M7 CM7 build", m7_root / "CM7" / "build"),
+            ("M7 CM4 build", m7_root / "CM4" / "build"),
+        ])
+
+    if "CM4" in cores:
+        m4_root = neoecu.common.core_root(root_path, config, "CM4")
+        protected.append(m4_root)
+        build_dirs.append(("M4 root build", m4_root / "build"))
 
     table = Table()
     table.add_column("Directory")
